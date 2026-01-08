@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>NeoTube Pro - Fix</title>
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --accent: #00f2ff;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+        body { background: var(--bg); color: white; font-family: sans-serif; margin: 0; display: flex; height: 100vh; }
+        
+        /* Стили боковой панели в стиле фото */
+        nav { width: 200px; background: var(--glass); backdrop-filter: blur(20px); padding: 20px; border-right: 1px solid rgba(255,255,255,0.1); }
+        .nav-link { padding: 12px; border-radius: 10px; cursor: pointer; transition: 0.3s; margin-bottom: 5px; }
+        .nav-link:hover { background: rgba(255,255,255,0.1); color: var(--accent); }
+
+        main { flex: 1; padding: 30px; overflow-y: auto; }
+        
+        /* Сетка карточек */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card { background: var(--glass); border-radius: 15px; overflow: hidden; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); }
+        .thumb { width: 100%; aspect-ratio: 16/9; background: #1a1f26; object-fit: cover; }
+        .info { padding: 15px; }
+
+        /* Окно плеера */
+        #overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); z-index: 1000; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .video-container { width: 80%; max-width: 1000px; background: #000; border-radius: 20px; overflow: hidden; box-shadow: 0 0 50px var(--accent); }
+        video, iframe { width: 100%; aspect-ratio: 16/9; border: none; }
+
+        /* Форма загрузки */
+        .upload-form { margin-bottom: 30px; background: var(--glass); padding: 20px; border-radius: 15px; }
+        input { background: #1a1f26; border: 1px solid #333; color: white; padding: 10px; border-radius: 5px; margin-right: 10px; width: 200px; }
+        button { background: var(--accent); border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2 style="color:var(--accent)">NEO</h2>
+    <div class="nav-link">🏠 Главная</div>
+    <div class="nav-link">🔥 Тренды</div>
+    <div class="nav-link">📂 Подписки</div>
+</nav>
+
+<main>
+    <div class="upload-form">
+        <h3>Выложить ролик</h3>
+        <input type="text" id="title" placeholder="Название">
+        <input type="text" id="url" placeholder="Ссылка на MP4 или YouTube ID">
+        <button onclick="addVideo()">Опубликовать</button>
+        <p style="font-size: 12px; color: #777; margin-top: 10px;">*Для YouTube вставь только ID (например: dQw4w9WgXcQ), для обычного видео — прямую ссылку.</p>
+    </div>
+
+    <div class="grid" id="grid"></div>
+</main>
+
+<div id="overlay">
+    <button onclick="closePlayer()" style="position:absolute; top:20px; right:20px; background:none; color:white; font-size:40px; border:none; cursor:pointer;">&times;</button>
+    <div class="video-container" id="playerBox"></div>
+    <h2 id="videoTitle" style="margin-top:20px;"></h2>
+</div>
+
+<script>
+    let videos = [
+        { title: "Пример MP4 видео", url: "https://www.w3schools.com/html/mov_bbb.mp4", type: "direct" },
+        { title: "Трейлер (YouTube)", url: "aqz-KE-bpKQ", type: "youtube" }
+    ];
+
+    function render() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        videos.forEach((v, index) => {
+            const thumb = v.type === 'youtube' 
+                ? `https://img.youtube.com/vi/${v.url}/maxresdefault.jpg` 
+                : 'https://via.placeholder.com/400x225/1a1f26/ffffff?text=Video+File';
+            
+            grid.innerHTML += `
+                <div class="card" onclick="play(${index})">
+                    <img src="${thumb}" class="thumb">
+                    <div class="info">
+                        <strong>${v.title}</strong>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function addVideo() {
+        const t = document.getElementById('title').value;
+        const u = document.getElementById('url').value;
+        if(!t || !u) return;
+
+        // Простая проверка: если в ссылке есть http, считаем это прямым файлом
+        const type = u.includes('http') ? 'direct' : 'youtube';
+        videos.unshift({ title: t, url: u, type: type });
+        render();
+    }
+
+    function play(index) {
+        const v = videos[index];
+        const box = document.getElementById('playerBox');
+        document.getElementById('videoTitle').innerText = v.title;
+        
+        if(v.type === 'youtube') {
+            box.innerHTML = `<iframe src="https://www.youtube.com/embed/${v.url}?autoplay=1" allowfullscreen allow="autoplay"></iframe>`;
+        } else {
+            box.innerHTML = `<video src="${v.url}" controls autoplay></video>`;
+        }
+        
+        document.getElementById('overlay').style.display = 'flex';
+    }
+
+    function closePlayer() {
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('playerBox').innerHTML = '';
+    }
+
+    render();
+</script>
+
+</body>
+</html>
